@@ -8,10 +8,10 @@ OpenWork Mobile is a web app (PWA) plus a small local bridge that lets a phone r
 read and send chat, review files, edit and upload them. It works on iOS and Android through a plain
 browser, and adding it to the home screen behaves like a native app.
 
-> **This is a fork.** Upstream is [`ngochuyN-hash/openwork-mobile`](https://github.com/ngochuyN-hash/openwork-mobile)
-> (MIT). The original targets the **v1** `openwork-server` API. This fork adds a **v2 adapter**, so the
-> app keeps working after OpenWork moved to the OpenCode 2.x engine. See
-> [What this fork changes](#what-this-fork-changes).
+> **OpenWork 2.x support.** The app was first built for the **v1** `openwork-server` API. A **v2 adapter**,
+> contributed by [@kurtm83](https://github.com/kurtm83) in
+> [PR #2](https://github.com/ngochuyN-hash/openwork-mobile/pull/2), keeps it working after OpenWork moved
+> to the OpenCode 2.x engine. See [OpenWork 2.x support](#openwork-2x-support).
 >
 > The detailed engineering log is still in Vietnamese: [`README.md`](./README.md) (65 KB),
 > [`CODE_SUMMARY.md`](./CODE_SUMMARY.md) (225 KB), [`docs/`](./docs). This file is a shorter,
@@ -23,7 +23,7 @@ browser, and adding it to the home screen behaves like a native app.
 - [Requirements](#requirements)
 - [Setup](#setup-computer-once)
 - [Pairing your phone](#pairing-your-phone)
-- [What this fork changes](#what-this-fork-changes)
+- [OpenWork 2.x support](#openwork-2x-support)
 - [Known limitations](#known-limitations)
 - [Security model](#security-model)
 - [Repository layout](#repository-layout)
@@ -120,11 +120,12 @@ mints a new tunnel request, so restarting repeatedly extends the block. The brid
 own (doubling from 120 s, capped at 10 min) and persists the countdown across restarts
 (`tunnel-state.json`), so a restart resumes the wait instead of resetting it.
 
-## What this fork changes
+## OpenWork 2.x support
 
-Upstream speaks the **v1** `openwork-server` API. OpenWork 2.x replaced that engine-facing surface
-with a **v2** one, which broke the port. This fork keeps the pages untouched by translating at the
-boundary instead of rewriting the UI:
+The original client spoke the **v1** `openwork-server` API. OpenWork 2.x replaced that engine-facing
+surface with a **v2** one, which broke the connection. The v2 adapter, contributed by
+[@kurtm83](https://github.com/kurtm83), keeps the pages largely untouched by translating at the boundary
+instead of rewriting the UI:
 
 | Area | Change |
 |---|---|
@@ -136,7 +137,7 @@ boundary instead of rewriting the UI:
 | Questions | v2 replaced session questions with **forms**: answered via `POST /api/session/{sid}/form/{formID}/reply` with `{answer:{<field>:<value>}}`, rejected with `DELETE` |
 | Dropped | Share link, todo list and delete-message do not exist in v2; the share button is gone from the chat header rather than left as a dead control |
 
-Also in this fork: a **chat layout fix** for narrow viewports (a global `.file-row` rule from the
+Also in the same contribution: a **chat layout fix** for narrow viewports (a global `.file-row` rule from the
 Files page was also matching the chat file row, letting one long filename widen the whole document to
 537 px on a 330 px screen — the composer then looked detached and history bled through it), and
 neutralised Windows usernames in test fixtures.
@@ -196,7 +197,7 @@ README table on this topic is in the Vietnamese `README.md`.
 |---|---|
 | `bridge/` | Node service: discovery, token, whitelist proxy, tunnel, static hosting, pairing |
 | `web/` | Preact PWA (Sessions · Workspaces · Chat · Files · Settings) built with Vite |
-| `web/src/lib/v2-api.js` | v2 → v1 compatibility layer added by this fork |
+| `web/src/lib/v2-api.js` | v2 → v1 compatibility layer, contributed by @kurtm83 |
 | `worker/` | Optional Cloudflare Worker: fixed URL + multi-room relay |
 | `desktop/` | Optional C# GUI launcher and installer scripts (Windows) |
 | `shared/` | Contract constants shared by bridge, web and Worker, with pinning tests |
@@ -219,8 +220,8 @@ parts where a silent regression would be a security bug rather than a broken scr
 ## License and attribution
 
 MIT. Original work © 2026 [ngochuyN-hash](https://github.com/ngochuyN-hash), see [`LICENSE`](./LICENSE).
-This fork keeps the original licence and copyright notice; the v2 adapter and layout fix are
-additional contributions under the same terms.
+The v2 adapter and the chat layout fix were contributed by [@kurtm83](https://github.com/kurtm83) in
+[PR #2](https://github.com/ngochuyN-hash/openwork-mobile/pull/2), under the same terms.
 
 OpenWork itself is a separate project by [different-ai](https://github.com/different-ai/openwork);
 this repository is an independent, unofficial mobile front end and is not affiliated with it.
