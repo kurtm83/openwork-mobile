@@ -92,6 +92,20 @@ export function resolveForkBoundaryId(messages, messageId) {
   return null;
 }
 
+/**
+ * Mốc `before` cho nút Branch ở đầu màn (nhánh TOÀN BỘ phần đang thấy).
+ * Không có con trỏ revert → null (engine chép trọn lịch sử). Có tin đang bị
+ * revert che → mốc là tin THẬT kế tiếp sau tin cuối cùng đang thấy, tức tin
+ * đầu tiên bị che: nhánh chỉ chép phần người dùng đang nhìn.
+ */
+export function resolveBranchBoundaryId(messages, revertMessageId = "") {
+  const list = Array.isArray(messages) ? messages : [];
+  const visible = applyRevertCursor(list, revertMessageId);
+  const last = visible[visible.length - 1];
+  if (!last) return null;
+  return resolveForkBoundaryId(list, messageIdOf(last));
+}
+
 /** Tiến độ todo của session: engine trả [{content,status,priority}]. */
 export function todoProgress(todos) {
   const list = Array.isArray(todos) ? todos : [];

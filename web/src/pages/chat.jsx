@@ -16,7 +16,7 @@ import { createChatEventRouter } from "../lib/chat-event-router.js";
 import { composeOutgoing, optimisticMessage } from "../lib/chat-outbox.js";
 import { createChatStream, mergeRefetchKeepInflight } from "../lib/chat-stream.js";
 import {
-  applyRevertCursor, hiddenCountByRevert, resolveForkBoundaryId, messageIdOf,
+  applyRevertCursor, hiddenCountByRevert, resolveForkBoundaryId, resolveBranchBoundaryId, messageIdOf,
   messageTextOf, todoProgress, questionsForSession, matchQuestionForms,
   inlineQuestionFormIds, mergeQuestionLists,
   filterCommands, shouldClearRevertCursor,
@@ -884,6 +884,19 @@ const [menu, setMenu] = useState(null); // message đang mở menu thao tác
     });
   }
 
+  /** Nút Branch ở đầu màn: nhánh cả phần lịch sử đang thấy sang phiên mới
+   *  rồi mở phiên đó. Có tin bị revert che thì mốc là tin đầu tiên bị che —
+   *  nhánh không kéo theo phần đã hoàn tác. */
+  function branchSession() {
+    return run("fork", async () => {
+      const boundary = resolveBranchBoundaryId(messagesRef.current ?? [], revertId);
+      const created = await owFork(wsId, sessionId, boundary ?? "");
+      if (created?.id) {
+        navigate(`#/ws/${encodeURIComponent(wsId)}/chat/${encodeURIComponent(created.id)}`);
+      }
+    });
+  }
+
   function deleteMessage(messageId) {
     return run("delete", async () => {
       // Engine v2 không có route xoá-một-tin: owDeleteMessage ném lỗi và
@@ -1254,6 +1267,17 @@ const [menu, setMenu] = useState(null); // message đang mở menu thao tác
           {costView.label ? ` · ${costView.label}` : ""}
         </span>
         <div class="page-actions">
+          {/* Branch = fork toàn bộ phần đang thấy sang phiên mới (engine chép
+              hết lịch sử khi không có `before`). Chưa có tin nào thì không có
+              gì để nhánh — khoá lại thay vì tạo phiên rỗng. */}
+          <button
+            type="button"
+            class="btn small ghost"
+            onClick={branchSession}
+            disabled={Boolean(busyAction) || visible.length === 0}
+          >
+            {busyAction === "fork" ? "Branching…" : "Branch"}
+          </button>
           <button type="button" class="btn small ghost" onClick={openRename} disabled={Boolean(busyAction)}>
             Rename
           </button>
